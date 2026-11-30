@@ -18,6 +18,9 @@ struct SalesEntry: TimelineEntry {
 /// Fetches on its own: yesterday's report arrives in the morning, and the widget shows it without
 /// the app being opened. Days already on disk (from the app or an earlier run) aren't fetched again.
 struct SalesProvider: TimelineProvider {
+    /// 30 days for the large widget; the others show the last 7 of them.
+    static let days = 30
+
     func placeholder(in context: Context) -> SalesEntry {
         SalesEntry(date: .now, figures: Figures(), isSetUp: true)
     }
@@ -37,7 +40,7 @@ struct SalesProvider: TimelineProvider {
     }
 
     private func cached() -> SalesEntry {
-        let days = ReportDay.recent(7).reduce(into: [String: [SalesRow]]()) { $0[$1] = ReportCache.load($1) }
+        let days = ReportDay.recent(Self.days).reduce(into: [String: [SalesRow]]()) { $0[$1] = ReportCache.load($1) }
         return SalesEntry(date: .now, figures: Figures(apps: ReportCache.loadApps(), days: days), isSetUp: KeyStore.load() != nil)
     }
 
@@ -49,7 +52,7 @@ struct SalesProvider: TimelineProvider {
             figures.apps = apps
             ReportCache.saveApps(apps)
         }
-        if let days = try? await ReportCache.days(ReportDay.recent(7), client: client, vendor: account.vendorNumber) {
+        if let days = try? await ReportCache.days(ReportDay.recent(Self.days), client: client, vendor: account.vendorNumber) {
             figures.days = days
         }
         figures.rates = await Rates.current()
@@ -65,7 +68,7 @@ struct SalesWidget: Widget {
         }
         .configurationDisplayName("Downloads")
         .description("Yesterday's downloads and the last 7 days, over all your apps.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryInline])
     }
 }
 
@@ -84,18 +87,24 @@ struct SalesWidgetView: View {
             case .accessoryInline:
                 Text("↓ \(yesterday) yesterday · \(week) in 7 days")
             case .accessoryRectangular:
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("App Sales").font(.caption2.weight(.semibold))
-                    Text("\(yesterday) downloads yesterday").font(.caption)
-                    Text("\(week) in 7 days").font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("App Sales").font(.caption2.weight(.semibold))
+                        Text("\(yesterday) downloads yesterday").font(.caption)
+                        Text("\(week) in 7 days").font(.caption).foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    bars.frame(width: 44)
                 }
+            case .systemLarge:
+                large
             case .systemMedium:
                 HStack(spacing: 14) {
                     totals
                     chart
                 }
             default:
-                totals
+                small
             }
         }
     }
@@ -110,6 +119,92 @@ struct SalesWidgetView: View {
             Text(entry.figures.proceedsText(days: 7)).font(.caption2).foregroundStyle(Color.muted).lineLimit(1)
         }
         .foregroundStyle(Color.ink)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Yesterday's number, the seven days as bars below it.
+    private var small: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Yesterday").font(.caption).foregroundStyle(Color.muted)
+            Text("\(yesterday)").font(.system(size: 34, weight: .semibold)).monospacedDigit()
+                .minimumScaleFactor(0.5).lineLimit(1)
+            bars.padding(.vertical, 4)
+            Text("\(week) in 7 days").font(.caption.weight(.medium))
+            Text(entry.figures.proceedsText(days: 7)).font(.caption2).foregroundStyle(Color.muted).lineLimit(1)
+        }
+        .foregroundStyle(Color.ink)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The seven days without axes, yesterday brighter than the days before. In the system's tint on the Lock Screen.
+    private var bars: some View {
+        let points = entry.figures.downloadsPerDay(7)
+        let newest = points.last?.day
+        let lockScreen = family == .accessoryRectangular
+        return Chart(points, id: \.day) { point in
+            BarMark(x: .value("Day", point.day, unit: .day), y: .value("Downloads", point.units))
+                .foregroundStyle(lockScreen ? Color.primary : Color.sales)
+                .opacity(point.day == newest ? 1 : 0.45)
+                .cornerRadius(2)
+        }
+        .chartXAxis(.hidden)
+        .chartYAxis(.hidden)
+        .accessibilityLabel("Downloads of the last 7 days")
+    }
+
+    /// The totals, 30 days as bars, and the apps with the most downloads of the week.
+    private var large: some View {
+        let figures = entry.figures
+        let apps = figures.apps.map { (app: $0, units: figures.units(.download, days: 7, app: $0)) }
+            .filter { $0.units > 0 }.sorted { $0.units > $1.units }
+        let points = figures.downloadsPerDay(30)
+        let newest = points.last?.day
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top) {
+                stat("Yesterday", "\(yesterday)")
+                stat("7 days", "\(week)")
+                stat("30 days", figures.proceedsText(days: 30))
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Downloads, last 30 days").font(.caption).foregroundStyle(Color.muted)
+                Chart(points, id: \.day) { point in
+                    BarMark(x: .value("Day", point.day, unit: .day), y: .value("Downloads", point.units))
+                        .foregroundStyle(Color.sales)
+                        .opacity(point.day == newest ? 1 : 0.6)
+                        .cornerRadius(1.5)
+                }
+                .chartXAxis {
+                    AxisMarks(values: .stride(by: .day, count: 7)) { _ in
+                        AxisValueLabel(format: .dateTime.day().month(.abbreviated)).foregroundStyle(Color.muted)
+                    }
+                }
+                .chartYAxis {
+                    AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { _ in
+                        AxisGridLine().foregroundStyle(Color.white.opacity(0.1))
+                        AxisValueLabel().foregroundStyle(Color.muted)
+                    }
+                }
+            }
+            if !apps.isEmpty {
+                VStack(alignment: .leading, spacing: 5) {
+                    ForEach(apps.prefix(3), id: \.app.id) { entry in
+                        HStack {
+                            Text(entry.app.name).font(.caption).lineLimit(1)
+                            Spacer(minLength: 8)
+                            Text("\(entry.units)").font(.caption.weight(.semibold)).monospacedDigit()
+                        }
+                    }
+                }
+            }
+        }
+        .foregroundStyle(Color.ink)
+    }
+
+    private func stat(_ title: LocalizedStringKey, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.caption).foregroundStyle(Color.muted)
+            Text(value).font(.title3.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+        }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 

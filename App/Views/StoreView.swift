@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct StoreView: View {
+    /// Redraws the view when the palette changes.
+    @AppStorage(Palette.key, store: Palette.store) private var palette = Palette.gray
     @Environment(Dashboard.self) private var dashboard
     @State private var period = 7
 
@@ -66,19 +68,34 @@ struct StoreView: View {
         .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
     }
 
+    /// Grouped by state, the most urgent first: one line per state with its count, the apps below.
     private var atApple: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let groups = Dictionary(grouping: dashboard.figures.pending) { VersionState($0.pending!.state).rank }
+            .sorted { $0.key < $1.key }
+        return VStack(alignment: .leading, spacing: 16) {
             Text("At Apple").font(.headline)
-            let pending = dashboard.figures.pending
-            if pending.isEmpty {
+            if groups.isEmpty {
                 Text("Every app is in the store with its newest version.").font(.callout).foregroundStyle(Color.muted)
             }
-            ForEach(pending) { app in
-                HStack(spacing: 12) {
-                    AppIcon(app: app, url: dashboard.icons[app.id], size: 32)
-                    Text(app.name).lineLimit(1)
-                    Spacer(minLength: 8)
-                    StatePill(version: app.pending!)
+            ForEach(groups, id: \.key) { _, apps in
+                let state = VersionState(apps[0].pending!.state)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 7) {
+                        Circle().fill(state.color).frame(width: 8, height: 8)
+                        Text(state.title).font(.subheadline.weight(.semibold))
+                        Spacer()
+                        Text("\(apps.count)").font(.subheadline).monospacedDigit().foregroundStyle(Color.muted)
+                    }
+                    ForEach(apps.sorted { $0.name < $1.name }) { app in
+                        HStack(spacing: 12) {
+                            AppIcon(app: app, url: dashboard.icons[app.id], size: 32)
+                            Text(app.name).lineLimit(1)
+                            Spacer(minLength: 8)
+                            Text(app.pending!.string).monospacedDigit().foregroundStyle(Color.muted)
+                        }
+                        .padding(.leading, 15)
+                        .accessibilityElement(children: .combine)
+                    }
                 }
             }
         }

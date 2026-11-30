@@ -114,7 +114,8 @@ enum Notifier {
         defaults?.set(Array(seen.suffix(500)), forKey: "seen.reviews")
 
         if let latest = figures.latestDay, latest != defaults?.string(forKey: "seen.day") {
-            if defaults?.string(forKey: "seen.day") != nil {
+            // Only for a day Apple reported lines for: never "0 downloads" for a report that wasn't ready.
+            if defaults?.string(forKey: "seen.day") != nil, !(figures.days[latest] ?? []).isEmpty {
                 let downloads = String(localized: "\(figures.units(.download, days: 1)) downloads")
                 messages.append((.summary, String(localized: "Yesterday"), String(localized: "\(downloads), \(figures.proceedsText(days: 1))")))
             }

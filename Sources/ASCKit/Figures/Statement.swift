@@ -2,8 +2,8 @@ import Foundation
 
 /// One month for the books: what each app earned in which country, from Apple's monthly sales summary,
 /// and what Apple's financial report says it owes for the month.
-public struct Statement {
-    public struct Line {
+public struct Statement: Sendable {
+    public struct Line: Sendable {
         public let app: String
         public let country: String
         public let downloads: Int

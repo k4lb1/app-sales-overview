@@ -62,7 +62,7 @@ struct StatementView: View {
                     } else {
                         ProgressView().frame(maxWidth: .infinity)
                     }
-                    ShareLink(item: CSVFile(name: "App Sales \(statement.month)", text: statement.csv()),
+                    ShareLink(item: CSVFile(name: "App Sales \(statement.month)", text: { statement.csv() }),
                               preview: SharePreview("Statement \(statement.title)")) {
                         Label("CSV", systemImage: "tablecells").frame(maxWidth: .infinity)
                     }

@@ -96,8 +96,9 @@ public final class Dashboard {
             await loadReviews(client: client)
             await loadDiscovery(client: client)
             await afterRefresh?(figures, reviews)
+        } catch where ErrorText.isCancellation(error) {
         } catch {
-            self.error = String(describing: error)
+            self.error = ErrorText.short(error)
         }
     }
 
@@ -119,9 +120,14 @@ public final class Dashboard {
     }
 
     private func loadReviews(client: Client) async {
-        var all: [Review] = []
-        for app in figures.apps {
-            all += (try? await client.reviews(appID: app.id)) ?? []
+        // All apps at once, not one after the other.
+        let all = await withTaskGroup(of: [Review].self) { group in
+            for app in figures.apps {
+                group.addTask { (try? await client.reviews(appID: app.id)) ?? [] }
+            }
+            var all: [Review] = []
+            for await reviews in group { all += reviews }
+            return all
         }
         reviews = all.sorted { $0.date > $1.date }
     }
@@ -134,7 +140,7 @@ public final class Dashboard {
         } catch ASCError.http(403, _) {
             analyticsError = String(localized: "Store analytics need a key with the Admin role.")
         } catch {
-            analyticsError = String(describing: error)
+            analyticsError = ErrorText.short(error)
         }
     }
 
@@ -154,9 +160,16 @@ public final class Dashboard {
     private func loadIcons() async {
         let region = Locale.current.region?.identifier.lowercased() ?? "us"
         let storefronts = [region] + ["us", "de", "gb", "fr", "jp"].filter { $0 != region }
-        for app in figures.apps where icons[app.id] == nil && app.live != nil {
-            if let url = await Client.iconURL(appID: app.id, storefronts: storefronts) { icons[app.id] = url }
+        let missing = figures.apps.filter { icons[$0.id] == nil && $0.live != nil }.map(\.id)
+        let found = await withTaskGroup(of: (String, URL?).self) { group in
+            for id in missing {
+                group.addTask { (id, await Client.iconURL(appID: id, storefronts: storefronts)) }
+            }
+            var found: [String: URL] = [:]
+            for await (id, url) in group { found[id] = url }
+            return found
         }
+        icons.merge(found) { $1 }
         UserDefaults(suiteName: AppGroup.id)?.set(icons.mapValues(\.absoluteString), forKey: "icons")
     }
 }

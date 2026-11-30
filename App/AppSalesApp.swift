@@ -4,6 +4,7 @@ import SwiftUI
 struct AppSalesApp: App {
     @State private var dashboard: Dashboard
     @AppStorage("welcomeSeen") private var welcomeSeen = false
+    @AppStorage(Palette.key, store: Palette.store) private var palette = Palette.gray
 
     init() {
         Notifier.register()
@@ -52,7 +53,7 @@ struct RootView: View {
             Tab("Explore", systemImage: "chart.xyaxis.line") {
                 NavigationStack { ExploreView() }
             }
-            Tab("Settings", systemImage: "slider.horizontal.3") {
+            Tab("Settings", systemImage: "wrench.adjustable") {
                 NavigationStack { SettingsView() }
             }
         }

@@ -3,6 +3,8 @@ import SwiftUI
 
 /// A chart put together by hand: one metric over the days, split by app, country, device or store source.
 struct ExploreView: View {
+    /// Redraws the view when the palette changes.
+    @AppStorage(Palette.key, store: Palette.store) private var palette = Palette.gray
     @Environment(Dashboard.self) private var dashboard
     @AppStorage("explore.metric") private var metric = Metric.downloads
     @AppStorage("explore.split") private var split = Split.country
@@ -44,7 +46,8 @@ struct ExploreView: View {
         .navigationTitle("Explore")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                ShareLink(item: CSVFile(name: fileName, text: dashboard.figures.exploreCSV(by: split, days: period, app: app)),
+                let figures = dashboard.figures, split = split, period = period, app = app
+                ShareLink(item: CSVFile(name: fileName, text: { figures.exploreCSV(by: split, days: period, app: app) }),
                           preview: SharePreview(fileName)) {
                     Image(systemName: "square.and.arrow.up")
                 }
@@ -99,7 +102,7 @@ struct ExploreView: View {
                 BarMark(x: .value("Day", point.day, unit: .day), y: .value(metric.title, point.value))
                     .foregroundStyle(by: .value(split.title, point.group))
             }
-            .chartForegroundStyleScale(domain: groups, range: Self.shades(groups.count))
+            .chartForegroundStyleScale(domain: groups, range: palette.series(groups.count))
             .chartLegend(split == .none ? .hidden : .visible)
             .chartYAxis { AxisMarks(position: .leading) }
             .frame(height: 200)
@@ -109,6 +112,7 @@ struct ExploreView: View {
 
     private func ranking(_ exploration: Exploration) -> some View {
         let largest = exploration.totals.first?.value ?? 1
+        let perDownload = perDownload
         return VStack(alignment: .leading, spacing: 10) {
             Text("By \(Self.inSentence(split.title))").font(.headline)
             ForEach(exploration.totals.prefix(20), id: \.group) { entry in
@@ -178,8 +182,4 @@ struct ExploreView: View {
         Bundle.main.preferredLocalizations.first == "de" ? title : title.lowercased()
     }
 
-    /// Silver to grey, light at the bottom of each bar, so the largest group stands out.
-    private static func shades(_ count: Int) -> [Color] {
-        (0..<max(count, 1)).map { Color(white: 0.92 - 0.6 * Double($0) / Double(max(count - 1, 1))) }
-    }
 }

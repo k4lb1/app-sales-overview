@@ -56,7 +56,7 @@ public enum ReportCache {
     }
 
     /// The given days from disk, the missing ones from Apple, six at a time. Days Apple hasn't
-    /// reported yet are left out.
+    /// reported yet are left out, and so are young days Apple calls empty (see `isSettled`).
     public static func days(_ wanted: [String], client: Client, vendor: String) async throws -> [String: [SalesRow]] {
         var result: [String: [SalesRow]] = [:]
         var missing: [String] = []
@@ -68,7 +68,9 @@ public enum ReportCache {
             for day in queue.prefix(6) { group.addTask { try await fetch(day, client: client, vendor: vendor) } }
             queue = queue.dropFirst(6)
             while let (day, rows) = try await group.next() {
-                if let rows {
+                // A young empty day may only mean Apple isn't done yet. It counts once lines arrive or it's
+                // three days old; until then the overview, the widgets and the notification would show 0 downloads.
+                if let rows, isSettled(rows, day: day) {
                     result[day] = rows
                     save(rows, for: day)
                 }

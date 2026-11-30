@@ -3,7 +3,9 @@ import Foundation
 public struct Figures: Sendable {
     public var apps: [StoreApp] = []
     /// Report day ("yyyy-MM-dd", Pacific) → its lines. Days Apple hasn't reported yet are missing.
-    public var days: [String: [SalesRow]] = [:]
+    public var days: [String: [SalesRow]] = [:] { didSet { newestFirst = days.keys.sorted(by: >) } }
+    /// The report days, newest first; sorted once, as almost every figure needs them.
+    private var newestFirst: [String] = []
     public var rates = Rates.cached()
     /// How the apps were seen in the store (analytics). Empty until Apple delivers the first reports.
     public var discovery: [DiscoveryRow] = []
@@ -23,6 +25,7 @@ public struct Figures: Sendable {
                 subscriptions: [SubscriptionRow] = [], usage: [UsageRow] = [], subscriptionDays: [String: SubscriptionDay] = [:]) {
         self.apps = apps
         self.days = days
+        self.newestFirst = days.keys.sorted(by: >)
         self.rates = rates
         self.discovery = discovery
         self.months = months
@@ -38,13 +41,13 @@ public struct Figures: Sendable {
         return (newest.date, Double(newest.crashes) / Double(newest.sessions) * 1000)
     }
 
-    public var latestDay: String? { days.keys.max() }
+    public var latestDay: String? { newestFirst.first }
 
     public var pending: [StoreApp] { apps.filter { $0.pending != nil } }
 
     /// `count` reported days, newest first. `previous` takes the `count` days before those, for comparing.
     public func reportedDays(_ count: Int, previous: Bool = false) -> [String] {
-        Array(days.keys.sorted(by: >).dropFirst(previous ? count : 0).prefix(count))
+        Array(newestFirst.dropFirst(previous ? count : 0).prefix(count))
     }
 
     public func rows(_ count: Int, app: StoreApp? = nil, previous: Bool = false) -> [SalesRow] {

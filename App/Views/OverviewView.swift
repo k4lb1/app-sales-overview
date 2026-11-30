@@ -2,6 +2,8 @@ import Charts
 import SwiftUI
 
 struct OverviewView: View {
+    /// Redraws the view when the palette changes.
+    @AppStorage(Palette.key, store: Palette.store) private var palette = Palette.gray
     @Environment(Dashboard.self) private var dashboard
     @State private var period = 7
     @State private var showsStatement = false
@@ -25,7 +27,7 @@ struct OverviewView: View {
                 payouts
 
                 if let error = dashboard.error {
-                    Text(error).font(.footnote).foregroundStyle(.red)
+                    Label(error, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
                 }
                 footnote
             }
@@ -82,9 +84,12 @@ struct OverviewView: View {
     }
 
     private var appList: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        // Counted once per app, not on every comparison while sorting.
+        let figures = dashboard.figures
+        let downloads = Dictionary(figures.apps.map { ($0.id, figures.units(.download, days: period, app: $0)) }, uniquingKeysWith: { $1 })
+        return VStack(alignment: .leading, spacing: 10) {
             Text("Apps").font(.headline)
-            ForEach(dashboard.figures.apps.sorted { dashboard.figures.units(.download, days: period, app: $0) > dashboard.figures.units(.download, days: period, app: $1) }) { app in
+            ForEach(figures.apps.sorted { downloads[$0.id, default: 0] > downloads[$1.id, default: 0] }) { app in
                 NavigationLink(value: app) {
                     HStack(spacing: 12) {
                         AppIcon(app: app, url: dashboard.icons[app.id])
@@ -94,7 +99,7 @@ struct OverviewView: View {
                                 .font(.caption).foregroundStyle(Color.muted)
                         }
                         Spacer(minLength: 8)
-                        Text("\(dashboard.figures.units(.download, days: period, app: app))").font(.body.weight(.semibold)).monospacedDigit()
+                        Text("\(downloads[app.id, default: 0])").font(.body.weight(.semibold)).monospacedDigit()
                     }
                     .contentShape(.rect)
                 }

@@ -2,6 +2,8 @@ import Charts
 import SwiftUI
 
 struct AppDetailView: View {
+    /// Redraws the view when the palette changes.
+    @AppStorage(Palette.key, store: Palette.store) private var palette = Palette.gray
     @Environment(Dashboard.self) private var dashboard
     let app: StoreApp
 

@@ -11,15 +11,16 @@ App Sales Overview puts every app of your account on one screen again.
 - **Overview:** downloads and proceeds of yesterday, the last 7 or 30 days, over all apps and per app, with the
   countries they come from. Proceeds are converted to one currency with the European Central Bank's daily rates.
 - **Store:** the discovery funnel from Apple's analytics (impressions, product page views, downloads, conversion,
-  and where people found the app), every version waiting at Apple, and the newest reviews of all apps.
+  and where people found the app), every version waiting at Apple grouped by its state, and the newest reviews of all apps.
 - **Explore:** a chart you put together yourself: downloads, proceeds, updates, re-downloads, refunds, impressions
   or page views over 7 to 180 days, split by app, country, device or store source, exported as CSV. With the average
   day per weekday, and per country what a download brings in.
 - **Releases** in the exports: on the day a version first shows up in Apple's reports, its number is in the Release column.
 - **Monthly statement:** a month's proceeds per app, country and currency, and Apple's financial report, as PDF and CSV.
 - **Notifications** for review status, new reviews, yesterday's numbers and download milestones.
-- **Widgets** for the Home Screen and the Lock Screen. They fetch on their own, so yesterday's numbers are there
-  in the morning without opening the app.
+- **Widgets** for the Home Screen and the Lock Screen, small, medium and large, with the last 7 or 30 days as a chart.
+  They fetch on their own, so yesterday's numbers are there in the morning without opening the app.
+- **Colours:** grayscale, colourful or a pastel tone, for the charts in the app and the widgets.
 
 ## Your key stays with you
 

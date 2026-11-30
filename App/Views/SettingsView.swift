@@ -1,6 +1,9 @@
 import SwiftUI
+import WidgetKit
 
 struct SettingsView: View {
+    /// Redraws the view when the palette changes.
+    @AppStorage(Palette.key, store: Palette.store) private var palette = Palette.gray
     @Environment(Dashboard.self) private var dashboard
     @State private var currency = DisplayCurrency.current
     @State private var confirmsRemoval = false
@@ -27,6 +30,27 @@ struct SettingsView: View {
                 Text("Apple pays each country in its own currency. The totals are converted with the European Central Bank's daily rates.")
             }
 
+            Section("Colors") {
+                ForEach(Palette.allCases) { choice in
+                    Button { palette = choice } label: {
+                        HStack {
+                            Text(choice.title).foregroundStyle(Color.ink)
+                            Spacer()
+                            HStack(spacing: 4) {
+                                ForEach(Array(choice.series(5).enumerated()), id: \.offset) { _, color in
+                                    Circle().fill(color).frame(width: 12, height: 12)
+                                }
+                            }
+                            Image(systemName: "checkmark")
+                                .fontWeight(.semibold)
+                                .opacity(palette == choice ? 1 : 0)
+                                .frame(width: 24)
+                        }
+                    }
+                    .accessibilityAddTraits(palette == choice ? .isSelected : [])
+                }
+            }
+
             Section {
                 ForEach(Notifier.Kind.allCases, id: \.self) { kind in
                     Toggle(isOn: Binding(get: { notifications[kind] ?? false }, set: { on in
@@ -42,6 +66,7 @@ struct SettingsView: View {
                             Text(kind.detail).font(.caption).foregroundStyle(Color.muted)
                         }
                     }
+                    .tint(.green)
                 }
             } header: {
                 Text("Notifications")
@@ -87,6 +112,7 @@ struct SettingsView: View {
         .scrollContentBackground(.hidden)
         .background(Color.ground.ignoresSafeArea())
         .navigationTitle("Settings")
+        .onChange(of: palette) { WidgetCenter.shared.reloadAllTimelines() }
         .onChange(of: currency) { _, code in
             DisplayCurrency.set(code)
             dashboard.currencyChanged()

@@ -2,6 +2,8 @@ import SwiftUI
 
 /// What the app does and how, shown once at first launch and again from Settings.
 struct WelcomeView: View {
+    /// Redraws the view when the palette changes.
+    @AppStorage(Palette.key, store: Palette.store) private var palette = Palette.gray
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
