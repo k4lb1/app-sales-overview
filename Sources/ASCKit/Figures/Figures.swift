@@ -79,12 +79,20 @@ public struct Figures: Sendable {
         rates.total(proceeds(days: count, app: app, previous: previous), in: DisplayCurrency.current).total
     }
 
-    /// The proceeds as one amount in the display currency, e.g. "€1.98". Currencies the ECB doesn't list are added as they are.
+    /// The proceeds as one amount in the display currency, e.g. "€1.98". A currency that can't be converted is added
+    /// as it is; if there are several, only the first, then "…", so the text stays short.
     public func proceedsText(days count: Int, app: StoreApp? = nil) -> String {
         let target = DisplayCurrency.current
         let (total, rest) = rates.total(proceeds(days: count, app: app), in: target)
-        return ([total.formatted(.currency(code: target))] + rest.sorted { $0.key < $1.key }.map { $0.value.formatted(.currency(code: $0.key)) })
-            .joined(separator: " + ")
+        return Self.proceedsText(total: total, rest: rest, in: target)
+    }
+
+    static func proceedsText(total: Double, rest: [String: Double], in target: String) -> String {
+        let others = rest.filter { $0.value != 0 }.sorted { $0.key < $1.key }
+        var parts = [total.formatted(.currency(code: target))]
+        if let first = others.first { parts.append(first.value.formatted(.currency(code: first.key))) }
+        if others.count > 1 { parts.append("…") }
+        return parts.joined(separator: " + ")
     }
 
     public func downloadsPerDay(_ count: Int, app: StoreApp? = nil) -> [(day: Date, units: Int)] {

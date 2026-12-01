@@ -32,12 +32,24 @@ public struct Rates: Codable, Sendable {
         return rates
     }
 
-    /// The sum in `target`, and what couldn't be converted (currencies the ECB doesn't list), left as it is.
+    /// Currencies the ECB doesn't list but that are pegged to the US dollar: units per dollar, fixed by their central banks.
+    static let perDollar: [String: Double] = [
+        "AED": 3.6725, "SAR": 3.75, "QAR": 3.64, "BHD": 0.376, "OMR": 0.3845, "JOD": 0.709,
+    ]
+
+    /// Units of `currency` per euro: the ECB's rate, or for a dollar-pegged currency its peg times the ECB's dollar rate.
+    func rate(_ currency: String) -> Double? {
+        if let rate = perEuro[currency] { return rate }
+        guard let peg = Self.perDollar[currency], let dollar = perEuro["USD"] else { return nil }
+        return peg * dollar
+    }
+
+    /// The sum in `target`, and what couldn't be converted (currencies neither the ECB lists nor pegged), left as it is.
     public func total(_ sums: [String: Double], in target: String) -> (total: Double, rest: [String: Double]) {
         var total = 0.0
         var rest: [String: Double] = [:]
         for (currency, amount) in sums {
-            if let from = perEuro[currency], let to = perEuro[target] {
+            if let from = rate(currency), let to = rate(target) {
                 total += amount / from * to
             } else {
                 rest[currency] = amount
