@@ -50,6 +50,8 @@ struct RootView: View {
     /// The open tab. A launch argument `-tab 2` opens another one, for screenshots.
     @State private var tab = UserDefaults.standard.integer(forKey: "tab")
     @State private var path: [StoreApp] = []
+    /// `-openApp Subscriptions` opens the subscriptions page instead, for screenshots.
+    @State private var showsSubscriptions = false
     @Environment(Dashboard.self) private var dashboard
 
     var body: some View {
@@ -58,6 +60,9 @@ struct RootView: View {
             Tab(value: 0) {
                 NavigationStack(path: $path) {
                     OverviewView().navigationDestination(for: StoreApp.self) { AppDetailView(app: $0) }
+                        #if DEBUG
+                        .navigationDestination(isPresented: $showsSubscriptions) { SubscriptionsView() }
+                        #endif
                 }
             } label: {
                 Label("Overview", systemImage: "chart.bar.xaxis").labelStyle(.iconOnly)
@@ -81,6 +86,7 @@ struct RootView: View {
         #if DEBUG
         // A launch argument `-openApp Moss` opens that app's page, for screenshots.
         .onChange(of: dashboard.figures.apps) { _, apps in
+            if UserDefaults.standard.string(forKey: "openApp") == "Subscriptions", !apps.isEmpty { showsSubscriptions = true }
             if path.isEmpty, let name = UserDefaults.standard.string(forKey: "openApp"),
                let app = apps.first(where: { $0.name.hasPrefix(name) }) { path = [app] }
         }

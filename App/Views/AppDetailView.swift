@@ -79,6 +79,7 @@ struct AppDetailView: View {
                        change: figures.change(proceeds, figures.proceedsTotal(days: period, app: app, previous: true), days: period),
                        detail: salesDetail(figures.salesTotal(days: period, app: app), proceeds: proceeds))
             }
+            .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 0) {
                 stat("Updates", figures.units(.update, days: period, app: app).formatted())
                 stat("Re-downloads", figures.units(.redownload, days: period, app: app).formatted())
@@ -104,6 +105,8 @@ struct AppDetailView: View {
             if let change { ChangeLabel(change: change, period: period).font(.caption) }
             if let detail { Text(detail).font(.caption).foregroundStyle(Color.muted).lineLimit(1).minimumScaleFactor(0.8) }
         }
+        // Both tiles of a row as high as the taller one.
+        .frame(maxHeight: .infinity, alignment: .topLeading)
         .card()
     }
 

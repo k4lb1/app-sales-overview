@@ -66,6 +66,7 @@ struct OverviewView: View {
                    note: refunds > 0 ? String(localized: "\(refunds) refunded") : nil,
                    detail: salesDetail(figures.salesTotal(days: period), proceeds: proceeds))
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func figure(_ title: LocalizedStringKey, _ value: String, change: Double?, note: String? = nil, detail: String? = nil) -> some View {
@@ -80,6 +81,8 @@ struct OverviewView: View {
             .font(.caption)
             if let detail { Text(detail).font(.caption).foregroundStyle(Color.muted).lineLimit(1).minimumScaleFactor(0.8) }
         }
+        // Both tiles of a row as high as the taller one.
+        .frame(maxHeight: .infinity, alignment: .topLeading)
         .card()
     }
 
