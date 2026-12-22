@@ -3,17 +3,21 @@ import SwiftUI
 @main
 struct AppSalesApp: App {
     @State private var dashboard: Dashboard
+    @State private var rankings: Rankings
     @AppStorage("welcomeSeen") private var welcomeSeen = false
     @AppStorage(Palette.key, store: Palette.store) private var palette = Palette.gray
 
     init() {
         Notifier.register()
         let dashboard = Dashboard()
+        let rankings = Rankings()
         // The demo's apps aren't remembered as seen.
         dashboard.afterRefresh = { figures, reviews in
             if !DemoData.isOn { await Notifier.notice(figures, reviews: reviews, notify: false) }
+            await rankings.check(apps: figures.apps, figures: figures, isDemo: DemoData.isOn)
         }
         _dashboard = State(initialValue: dashboard)
+        _rankings = State(initialValue: rankings)
     }
     @Environment(\.scenePhase) private var scenePhase
 
@@ -27,6 +31,7 @@ struct AppSalesApp: App {
                 }
             }
             .environment(dashboard)
+            .environment(rankings)
             .preferredColorScheme(.dark)
             .tint(Color.sales)
             .sheet(isPresented: Binding(get: { !welcomeSeen }, set: { if !$0 { welcomeSeen = true } })) { WelcomeView() }
@@ -42,12 +47,14 @@ struct AppSalesApp: App {
 struct RootView: View {
     /// The open tab. A launch argument `-tab 2` opens another one, for screenshots.
     @State private var tab = UserDefaults.standard.integer(forKey: "tab")
+    @State private var path: [StoreApp] = []
+    @Environment(Dashboard.self) private var dashboard
 
     var body: some View {
         // The dock shows symbols only; the names stay for VoiceOver.
         TabView(selection: $tab) {
             Tab(value: 0) {
-                NavigationStack {
+                NavigationStack(path: $path) {
                     OverviewView().navigationDestination(for: StoreApp.self) { AppDetailView(app: $0) }
                 }
             } label: {
@@ -69,5 +76,12 @@ struct RootView: View {
                 Label("Settings", systemImage: "wrench.adjustable").labelStyle(.iconOnly)
             }
         }
+        #if DEBUG
+        // A launch argument `-openApp Moss` opens that app's page, for screenshots.
+        .onChange(of: dashboard.figures.apps) { _, apps in
+            if path.isEmpty, let name = UserDefaults.standard.string(forKey: "openApp"),
+               let app = apps.first(where: { $0.name.hasPrefix(name) }) { path = [app] }
+        }
+        #endif
     }
 }

@@ -117,27 +117,3 @@ struct StoreView: View {
         .card()
     }
 }
-
-struct ReviewRow: View {
-    let review: Review
-    let app: StoreApp?
-    let icon: URL?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                if let app { AppIcon(app: app, url: icon, size: 22) }
-                Text(String(repeating: "★", count: review.rating) + String(repeating: "☆", count: max(0, 5 - review.rating)))
-                    .foregroundStyle(Color.sales)
-                Spacer()
-                Text(review.date.formatted(.dateTime.day().month(.abbreviated)))
-                    .font(.caption).foregroundStyle(Color.muted)
-            }
-            if !review.title.isEmpty { Text(review.title).font(.body.weight(.semibold)) }
-            if !review.body.isEmpty { Text(review.body).font(.callout) }
-            // Apple names the storefront with three letters, e.g. DEU or USA.
-            Text("\(review.nickname) · \(review.territory)")
-                .font(.caption).foregroundStyle(Color.muted)
-        }
-    }
-}

@@ -5,6 +5,7 @@ struct OverviewView: View {
     /// Redraws the view when the palette changes.
     @AppStorage(Palette.key, store: Palette.store) private var palette = Palette.gray
     @Environment(Dashboard.self) private var dashboard
+    @Environment(Rankings.self) private var rankings
     @State private var period = 7
     @State private var showsStatement = false
 
@@ -105,8 +106,14 @@ struct OverviewView: View {
                         AppIcon(app: app, url: dashboard.icons[app.id])
                         VStack(alignment: .leading, spacing: 2) {
                             Text(app.name).font(.body.weight(.medium)).lineLimit(1)
-                            Text(app.live.map { "\($0.string)" } ?? String(localized: "Not in the store yet"))
-                                .font(.caption).foregroundStyle(Color.muted)
+                            HStack(spacing: 6) {
+                                Text(app.live.map { "\($0.string)" } ?? String(localized: "Not in the store yet"))
+                                if let best = rankings.best(app.id) {
+                                    Text(verbatim: "#\(best.rank) \(best.chart.genre == nil ? String(localized: "overall") : rankings.shownListings[app.id]?.genreName ?? "")")
+                                        .lineLimit(1)
+                                }
+                            }
+                            .font(.caption).foregroundStyle(Color.muted)
                         }
                         Spacer(minLength: 8)
                         if period > 1 { Sparkline(points: figures.downloadsPerDay(period, app: app)) }

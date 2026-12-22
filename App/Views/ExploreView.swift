@@ -82,7 +82,7 @@ struct ExploreView: View {
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 4)
-        .background(Color.card, in: .rect(cornerRadius: 20))
+        .glassEffect(.regular, in: .rect(cornerRadius: 22))
     }
 
     private func row(_ title: LocalizedStringKey, @ViewBuilder picker: () -> some View) -> some View {
