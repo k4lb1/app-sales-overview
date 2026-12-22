@@ -4,7 +4,7 @@
     "%lld" : {
       "shouldTranslate" : false
     },
-    "%lld downloads yesterday" : {
+    "%lld downloads, %@" : {
       "localizations" : {
         "de" : {
           "variations" : {
@@ -12,13 +12,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Download gestern"
+                  "value" : "%lld Download, %@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Downloads gestern"
+                  "value" : "%lld Downloads, %@"
                 }
               }
             }
@@ -30,13 +30,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld download yesterday"
+                  "value" : "%lld download, %@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld downloads yesterday"
+                  "value" : "%lld downloads, %@"
                 }
               }
             }
@@ -48,13 +48,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld téléchargement hier"
+                  "value" : "%lld téléchargement, %@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld téléchargements hier"
+                  "value" : "%lld téléchargements, %@"
                 }
               }
             }
@@ -63,13 +63,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "昨日 %lld ダウンロード"
+            "value" : "%2$@ %1$lld ダウンロード"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "昨天 %lld 次下载"
+            "value" : "%2$@ %1$lld 次下载"
           }
         }
       }
@@ -1137,6 +1137,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "所有 App 昨天和过去 7 天的下载量。"
+          }
+        }
+      }
+    },
+    "yesterday" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gestern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hier"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昨日"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昨天"
           }
         }
       }

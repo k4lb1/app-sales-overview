@@ -64,7 +64,9 @@ struct SalesWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "sales", provider: SalesProvider()) { entry in
             SalesWidgetView(entry: entry)
-                .containerBackground(for: .widget) { Color.ground }
+                .containerBackground(for: .widget) {
+                    LinearGradient(colors: [Color(white: 0.15), Color(white: 0.04)], startPoint: .top, endPoint: .bottom)
+                }
         }
         .configurationDisplayName("Downloads")
         .description("Yesterday's downloads and the last 7 days, over all your apps.")
@@ -78,6 +80,15 @@ struct SalesWidgetView: View {
 
     private var yesterday: Int { entry.figures.units(.download, days: 1) }
     private var week: Int { entry.figures.units(.download, days: 7) }
+    private var newestDayString: String {
+        entry.figures.latestDay.flatMap(ReportDay.date)?.formatted(.dateTime.day().month(.abbreviated)) ?? String(localized: "yesterday")
+    }
+
+    /// The newest reported day, e.g. "21 Dec", as in the app: Apple's newest report isn't always yesterday's.
+    private var newestDay: Text {
+        guard let latest = entry.figures.latestDay, let date = ReportDay.date(latest) else { return Text("Yesterday") }
+        return Text(date.formatted(.dateTime.day().month(.abbreviated)))
+    }
 
     var body: some View {
         if !entry.isSetUp {
@@ -90,7 +101,7 @@ struct SalesWidgetView: View {
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 1) {
                         Text("App Sales").font(.caption2.weight(.semibold))
-                        Text("\(yesterday) downloads yesterday").font(.caption)
+                        Text("\(yesterday) downloads, \(newestDayString)").font(.caption)
                         Text("\(week) in 7 days").font(.caption).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -111,8 +122,9 @@ struct SalesWidgetView: View {
 
     private var totals: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Yesterday").font(.caption).foregroundStyle(Color.muted)
-            Text("\(yesterday)").font(.system(size: 40, weight: .semibold)).monospacedDigit()
+            newestDay.font(.caption).foregroundStyle(Color.muted)
+            Text("\(yesterday)").font(.system(size: 40, weight: .semibold, design: .rounded)).monospacedDigit()
+                .widgetAccentable()
                 .minimumScaleFactor(0.5).lineLimit(1)
             Spacer(minLength: 0)
             Text("\(week) in 7 days").font(.caption.weight(.medium))
@@ -125,8 +137,9 @@ struct SalesWidgetView: View {
     /// Yesterday's number, the seven days as bars below it.
     private var small: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Yesterday").font(.caption).foregroundStyle(Color.muted)
-            Text("\(yesterday)").font(.system(size: 34, weight: .semibold)).monospacedDigit()
+            newestDay.font(.caption).foregroundStyle(Color.muted)
+            Text("\(yesterday)").font(.system(size: 34, weight: .semibold, design: .rounded)).monospacedDigit()
+                .widgetAccentable()
                 .minimumScaleFactor(0.5).lineLimit(1)
             bars.padding(.vertical, 4)
             Text("\(week) in 7 days").font(.caption.weight(.medium))
@@ -161,9 +174,9 @@ struct SalesWidgetView: View {
         let newest = points.last?.day
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top) {
-                stat("Yesterday", "\(yesterday)")
-                stat("7 days", "\(week)")
-                stat("30 days", figures.proceedsText(days: 30))
+                stat(newestDay, "\(yesterday)")
+                stat(Text("7 days"), "\(week)")
+                stat(Text("30 days"), figures.proceedsText(days: 30))
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text("Downloads, last 30 days").font(.caption).foregroundStyle(Color.muted)
@@ -200,10 +213,10 @@ struct SalesWidgetView: View {
         .foregroundStyle(Color.ink)
     }
 
-    private func stat(_ title: LocalizedStringKey, _ value: String) -> some View {
+    private func stat(_ title: Text, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.caption).foregroundStyle(Color.muted)
-            Text(value).font(.title3.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+            title.font(.caption).foregroundStyle(Color.muted)
+            Text(value).font(.system(.title3, design: .rounded).weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
