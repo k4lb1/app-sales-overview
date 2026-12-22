@@ -106,11 +106,15 @@ struct SettingsView: View {
                         Text("GitHub").foregroundStyle(Color.sales)
                     }
                 }
-                LabeledContent("Made by", value: "0xdeploy.studio")
+                Link(destination: URL(string: "https://apps.apple.com/developer/id6829501841")!) {
+                    LabeledContent("Made by") {
+                        Text(verbatim: "0xdeploy.studio").foregroundStyle(Color.sales)
+                    }
+                }
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Color.ground.ignoresSafeArea())
+        .backdrop()
         .navigationTitle("Settings")
         .onChange(of: palette) { WidgetCenter.shared.reloadAllTimelines() }
         .onChange(of: currency) { _, code in

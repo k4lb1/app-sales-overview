@@ -2043,6 +2043,34 @@
         }
       }
     },
+    "Downloads per day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads pro Tag"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargements par jour"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日あたりのダウンロード数"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日下载量"
+          }
+        }
+      }
+    },
     "Downloads, proceeds and review status of every app, read straight from App Store Connect with your own API key. The key stays on this iPhone and only ever goes to Apple." : {
       "localizations" : {
         "de" : {

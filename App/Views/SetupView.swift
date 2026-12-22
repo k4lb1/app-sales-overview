@@ -68,7 +68,7 @@ struct SetupView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Color.ground.ignoresSafeArea())
+        .backdrop()
         .fileImporter(isPresented: $importsKey, allowedContentTypes: [.data, .plainText]) { result in
             guard case .success(let url) = result else { return }
             let access = url.startAccessingSecurityScopedResource()

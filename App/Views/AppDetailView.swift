@@ -64,7 +64,7 @@ struct AppDetailView: View {
             }
             .padding(16)
         }
-        .background(Color.ground.ignoresSafeArea())
+        .backdrop()
         .navigationTitle(app.name)
         .navigationBarTitleDisplayMode(.inline)
     }

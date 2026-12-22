@@ -12,7 +12,7 @@ struct OverviewView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Picker("Period", selection: $period) {
-                    Text("Yesterday").tag(1)
+                    Text(newestDay).tag(1)
                     Text("7 days").tag(7)
                     Text("30 days").tag(30)
                     Text("90 days").tag(90)
@@ -33,7 +33,7 @@ struct OverviewView: View {
             }
             .padding(16)
         }
-        .background(Color.ground.ignoresSafeArea())
+        .backdrop()
         .navigationTitle("Overview")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { ExportMenu(days: period) }
@@ -43,6 +43,12 @@ struct OverviewView: View {
         .overlay {
             if dashboard.isLoading && dashboard.figures.apps.isEmpty { ProgressView() }
         }
+    }
+
+    /// The newest reported day, e.g. "21 Dec". Apple's newest report isn't always yesterday's.
+    private var newestDay: String {
+        guard let latest = dashboard.figures.latestDay, let date = ReportDay.date(latest) else { return String(localized: "Yesterday") }
+        return date.formatted(.dateTime.day().month(.abbreviated))
     }
 
     private var totals: some View {
@@ -62,7 +68,8 @@ struct OverviewView: View {
     private func figure(_ title: LocalizedStringKey, _ value: String, change: Double?, note: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).font(.caption).foregroundStyle(Color.muted)
-            Text(value).font(.title.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+            Text(value).font(.system(size: 32, weight: .semibold, design: .rounded)).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.5)
             HStack(spacing: 6) {
                 if let change { ChangeLabel(change: change, period: period) }
                 if let note { Text(note).foregroundStyle(Color.muted) }
@@ -73,13 +80,16 @@ struct OverviewView: View {
     }
 
     private var chart: some View {
-        Chart(dashboard.figures.downloadsPerDay(period), id: \.day) { point in
-            BarMark(x: .value("Day", point.day, unit: .day), y: .value("Downloads", point.units))
-                .foregroundStyle(Color.sales)
-                .cornerRadius(period > 30 ? 1 : 3)
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Downloads per day").font(.headline)
+            Chart(dashboard.figures.downloadsPerDay(period), id: \.day) { point in
+                BarMark(x: .value("Day", point.day, unit: .day), y: .value("Downloads", point.units))
+                    .foregroundStyle(Color.sales)
+                    .cornerRadius(period > 30 ? 1 : 3)
+            }
+            .chartYAxis { AxisMarks(position: .leading) }
+            .frame(height: 150)
         }
-        .chartYAxis { AxisMarks(position: .leading) }
-        .frame(height: 140)
         .card()
     }
 
@@ -99,7 +109,9 @@ struct OverviewView: View {
                                 .font(.caption).foregroundStyle(Color.muted)
                         }
                         Spacer(minLength: 8)
+                        if period > 1 { Sparkline(points: figures.downloadsPerDay(period, app: app)) }
                         Text("\(downloads[app.id, default: 0])").font(.body.weight(.semibold)).monospacedDigit()
+                            .frame(minWidth: 44, alignment: .trailing)
                     }
                     .contentShape(.rect)
                 }
@@ -194,6 +206,26 @@ struct OverviewView: View {
             Text("Apple's newest report: \(date.formatted(.dateTime.day().month(.wide))). Each day's report arrives the next morning, Pacific time.")
                 .font(.caption).foregroundStyle(Color.muted)
         }
+    }
+}
+
+/// An app's downloads per day as a small line, so one sees at a glance whether it's rising.
+struct Sparkline: View {
+    let points: [(day: Date, units: Int)]
+
+    var body: some View {
+        Chart(points, id: \.day) { point in
+            AreaMark(x: .value("Day", point.day), y: .value("Downloads", point.units))
+                .foregroundStyle(Color.sales.opacity(0.18))
+                .interpolationMethod(.monotone)
+            LineMark(x: .value("Day", point.day), y: .value("Downloads", point.units))
+                .foregroundStyle(Color.sales)
+                .lineStyle(StrokeStyle(lineWidth: 1.5))
+                .interpolationMethod(.monotone)
+        }
+        .chartXAxis(.hidden).chartYAxis(.hidden)
+        .frame(width: 48, height: 24)
+        .accessibilityHidden(true)
     }
 }
 

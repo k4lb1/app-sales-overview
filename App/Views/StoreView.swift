@@ -15,7 +15,7 @@ struct StoreView: View {
             }
             .padding(16)
         }
-        .background(Color.ground.ignoresSafeArea())
+        .backdrop()
         .navigationTitle("Store")
         .refreshable { await dashboard.refresh() }
     }

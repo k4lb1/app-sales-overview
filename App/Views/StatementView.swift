@@ -21,7 +21,7 @@ struct StatementView: View {
                                            description: Text("Apple publishes a month's sales summary a few days after it ends."))
                 }
             }
-            .background(Color.ground.ignoresSafeArea())
+            .backdrop()
             .navigationTitle("Monthly statement")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

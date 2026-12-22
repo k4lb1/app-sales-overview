@@ -42,7 +42,7 @@ struct ExploreView: View {
             }
             .padding(16)
         }
-        .background(Color.ground.ignoresSafeArea())
+        .backdrop()
         .navigationTitle("Explore")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

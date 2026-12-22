@@ -40,21 +40,33 @@ struct AppSalesApp: App {
 }
 
 struct RootView: View {
+    /// The open tab. A launch argument `-tab 2` opens another one, for screenshots.
+    @State private var tab = UserDefaults.standard.integer(forKey: "tab")
+
     var body: some View {
-        TabView {
-            Tab("Overview", systemImage: "chart.bar.xaxis") {
+        // The dock shows symbols only; the names stay for VoiceOver.
+        TabView(selection: $tab) {
+            Tab(value: 0) {
                 NavigationStack {
                     OverviewView().navigationDestination(for: StoreApp.self) { AppDetailView(app: $0) }
                 }
+            } label: {
+                Label("Overview", systemImage: "chart.bar.xaxis").labelStyle(.iconOnly)
             }
-            Tab("Store", systemImage: "bag") {
+            Tab(value: 1) {
                 NavigationStack { StoreView() }
+            } label: {
+                Label("Store", systemImage: "bag").labelStyle(.iconOnly)
             }
-            Tab("Explore", systemImage: "chart.xyaxis.line") {
+            Tab(value: 2) {
                 NavigationStack { ExploreView() }
+            } label: {
+                Label("Explore", systemImage: "chart.xyaxis.line").labelStyle(.iconOnly)
             }
-            Tab("Settings", systemImage: "wrench.adjustable") {
+            Tab(value: 3) {
                 NavigationStack { SettingsView() }
+            } label: {
+                Label("Settings", systemImage: "wrench.adjustable").labelStyle(.iconOnly)
             }
         }
     }

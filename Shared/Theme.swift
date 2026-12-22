@@ -68,9 +68,18 @@ enum Palette: String, CaseIterable, Identifiable {
 }
 
 extension View {
+    /// A panel on Liquid Glass, like the tiles of our other tools.
     func card() -> some View {
         padding(16).frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.card, in: .rect(cornerRadius: 20))
+            .glassEffect(.regular, in: .rect(cornerRadius: 22))
+    }
+
+    /// The page's background: a dark graphite gradient, so the glass has something to refract.
+    func backdrop() -> some View {
+        background {
+            LinearGradient(colors: [Color(white: 0.15), Color(white: 0.04)], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
+        }
     }
 }
 
