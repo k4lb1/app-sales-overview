@@ -9,13 +9,21 @@ App Sales Overview puts every app of your account on one screen again.
 ## What it shows
 
 - **Overview:** downloads and proceeds of yesterday, the last 7 or 30 days, over all apps and per app, with the
-  countries they come from. Proceeds are converted to one currency with the European Central Bank's daily rates.
+  countries they come from. Proceeds are converted to one currency with the European Central Bank's daily rates,
+  with what customers paid before Apple's share below them. In-app purchases and subscriptions one by one.
 - **Store:** the discovery funnel from Apple's analytics (impressions, product page views, downloads, conversion,
   and where people found the app), every version waiting at Apple grouped by its state, and the newest reviews of all apps.
 - **Explore:** a chart you put together yourself: downloads, proceeds, updates, re-downloads, refunds, impressions
   or page views over 7 to 180 days, split by app, country, device or store source, exported as CSV. With the average
   day per weekday, and per country what a download brings in.
 - **Releases** in the exports: on the day a version first shows up in Apple's reports, its number is in the Release column.
+- **App pages:** per app its numbers over 7 to 90 days, downloads or proceeds per day, its rating in the store,
+  its places in the top charts with their trend, its versions on a timeline, countries, in-app purchases and reviews.
+- **Top charts:** where each app stands in Apple's top 100 (free, paid and grossing, in its category and overall), in
+  this iPhone's country and the four countries it's downloaded most in, with the history kept on the device.
+- **Answering reviews:** write, change or remove the public answer to a review, right below it.
+- **Subscriptions:** paying subscribers over time, new ones, conversions from trials, cancellations and why,
+  churn, and what they bring in a month, from Apple's daily subscription reports.
 - **Monthly statement:** a month's proceeds per app, country and currency, and Apple's financial report, as PDF and CSV.
 - **Notifications** for review status, new reviews, yesterday's numbers and download milestones.
 - **Widgets** for the Home Screen and the Lock Screen, small, medium and large, with the last 7 or 30 days as a chart.
@@ -29,8 +37,9 @@ There is no server. The app talks to Apple directly:
 - Your API key is stored in the iPhone's Keychain, on this device only (not in iCloud Keychain, not in backups).
   It is sent nowhere but to `api.appstoreconnect.apple.com`.
 - Reports are kept on the device, in the app's own container.
-- The only other requests are public files without anything about you: the ECB's exchange rates and the
-  App Store icons of your apps (`itunes.apple.com/lookup`).
+- The only other requests are public files without anything about you: the ECB's exchange rates, the
+  App Store listings and icons of your apps (`itunes.apple.com/lookup`) and Apple's public top charts
+  (`itunes.apple.com/…/rss`).
 - No analytics, no tracking, no account.
 
 This repository is the whole app's source, so you can check every line of that.

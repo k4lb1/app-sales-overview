@@ -10,6 +10,8 @@ struct AppSalesApp: App {
     init() {
         Notifier.register()
         let dashboard = Dashboard()
+        // 90 days of subscription reports for the subscriptions page; loaded only when the account sells any.
+        dashboard.subscriptionHistory = 90
         let rankings = Rankings()
         // The demo's apps aren't remembered as seen.
         dashboard.afterRefresh = { figures, reviews in

@@ -23,6 +23,14 @@ public enum DemoData {
         public var live: String { versions.first { $0.state == "READY_FOR_DISTRIBUTION" }?.string ?? "" }
     }
 
+    /// In-app products of the sample apps, with how many sell on an average day.
+    private static let inApp: [(app: String, name: String, sku: String, type: String, price: Double, perDay: Double)] = [
+        ("Moss", "Moss Plus Monthly", "plus", "IAY", 3.99, 19),
+        ("Moss", "Moss Plus Yearly", "plusyear", "IAY", 29.99, 1.6),
+        ("Quillnote", "Export Pack", "export", "IA1", 4.99, 3),
+        ("Kiln Timer", "Tip Jar", "tip", "IA1", 1.99, 1.2),
+    ]
+
     private static let samples = [
         Sample(name: "Tideline – Tide Tables", downloads: 38, price: 2.99,
                versions: [.init(string: "2.4.0", state: "IN_REVIEW"), .init(string: "2.3.1", state: "READY_FOR_DISTRIBUTION")],
@@ -79,13 +87,23 @@ public enum DemoData {
                 if sample.price > 0, random.next(0, 1) < 0.08 {
                     rows.append(SalesRow(title: sample.name, sku: "demo\(index)", appleID: "demo\(index)", parentSKU: "",
                                          productType: "1", units: -1, proceeds: (sample.price * 0.85 * 100).rounded() / 100,
-                                         proceedsCurrency: "USD", country: "US", device: "iPhone", version: version))
+                                         proceedsCurrency: "USD", country: "US", device: "iPhone", version: version,
+                                         customerPrice: sample.price, customerCurrency: "USD"))
+                }
+                // In-app purchases and subscriptions, bought in the US for simplicity.
+                for product in inApp where sample.name.hasPrefix(product.app) {
+                    let units = Int((product.perDay * trend * weekend * random.next(0.5, 1.5)).rounded())
+                    guard units > 0 else { continue }
+                    rows.append(SalesRow(title: product.name, sku: "demo\(index).\(product.sku)", appleID: "", parentSKU: "demo\(index)",
+                                         productType: product.type, units: units, proceeds: (product.price * 0.85 * 100).rounded() / 100,
+                                         proceedsCurrency: "USD", country: "US", device: "iPhone", version: version,
+                                         customerPrice: product.price, customerCurrency: "USD"))
                 }
                 let updates = Int(total * random.next(0.3, 0.8))
                 if updates > 0 {
                     rows.append(SalesRow(title: sample.name, sku: "demo\(index)", appleID: "demo\(index)", parentSKU: "",
                                          productType: "7", units: updates, proceeds: 0, proceedsCurrency: "", country: "US", device: "iPhone",
-                                         version: version))
+                                         version: version, customerPrice: 0, customerCurrency: "USD"))
                 }
                 // Store analytics lag two days behind the sales, as Apple's do.
                 if offset >= 2 {

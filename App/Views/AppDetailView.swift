@@ -27,6 +27,7 @@ struct AppDetailView: View {
                 totals
                 chart
                 store
+                ProductsCard(days: period, app: app)
                 charts
                 versions
                 countries
@@ -75,7 +76,8 @@ struct AppDetailView: View {
                 figure("Downloads", downloads.formatted(),
                        change: figures.change(Double(downloads), Double(figures.units(.download, days: period, app: app, previous: true)), days: period))
                 figure("Proceeds", figures.proceedsText(days: period, app: app),
-                       change: figures.change(proceeds, figures.proceedsTotal(days: period, app: app, previous: true), days: period))
+                       change: figures.change(proceeds, figures.proceedsTotal(days: period, app: app, previous: true), days: period),
+                       detail: salesDetail(figures.salesTotal(days: period, app: app), proceeds: proceeds))
             }
             HStack(spacing: 0) {
                 stat("Updates", figures.units(.update, days: period, app: app).formatted())
@@ -94,12 +96,13 @@ struct AppDetailView: View {
         }
     }
 
-    private func figure(_ title: LocalizedStringKey, _ value: String, change: Double?) -> some View {
+    private func figure(_ title: LocalizedStringKey, _ value: String, change: Double?, detail: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).font(.caption).foregroundStyle(Color.muted)
             Text(value).font(.system(size: 28, weight: .semibold, design: .rounded)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.5)
             if let change { ChangeLabel(change: change, period: period).font(.caption) }
+            if let detail { Text(detail).font(.caption).foregroundStyle(Color.muted).lineLimit(1).minimumScaleFactor(0.8) }
         }
         .card()
     }

@@ -24,6 +24,7 @@ struct OverviewView: View {
                 if period > 1 { chart }
                 appList
                 subscriptions
+                ProductsCard(days: period)
                 months
                 payouts
 
@@ -62,11 +63,12 @@ struct OverviewView: View {
                    change: figures.change(Double(downloads), Double(figures.units(.download, days: period, previous: true)), days: period))
             figure("Proceeds", figures.proceedsText(days: period),
                    change: figures.change(proceeds, figures.proceedsTotal(days: period, previous: true), days: period),
-                   note: refunds > 0 ? String(localized: "\(refunds) refunded") : nil)
+                   note: refunds > 0 ? String(localized: "\(refunds) refunded") : nil,
+                   detail: salesDetail(figures.salesTotal(days: period), proceeds: proceeds))
         }
     }
 
-    private func figure(_ title: LocalizedStringKey, _ value: String, change: Double?, note: String? = nil) -> some View {
+    private func figure(_ title: LocalizedStringKey, _ value: String, change: Double?, note: String? = nil, detail: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).font(.caption).foregroundStyle(Color.muted)
             Text(value).font(.system(size: 32, weight: .semibold, design: .rounded)).monospacedDigit()
@@ -76,6 +78,7 @@ struct OverviewView: View {
                 if let note { Text(note).foregroundStyle(Color.muted) }
             }
             .font(.caption)
+            if let detail { Text(detail).font(.caption).foregroundStyle(Color.muted).lineLimit(1).minimumScaleFactor(0.8) }
         }
         .card()
     }
@@ -134,7 +137,17 @@ struct OverviewView: View {
         let figures = dashboard.figures
         if !figures.subscriptions.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Subscriptions").font(.headline)
+                NavigationLink {
+                    SubscriptionsView()
+                } label: {
+                    HStack {
+                        Text("Subscriptions").font(.headline)
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color.muted)
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
                 HStack(spacing: 0) {
                     stat("Active", figures.activeSubscriptions().formatted())
                     stat("In trial", figures.trials().formatted())
@@ -214,6 +227,12 @@ struct OverviewView: View {
                 .font(.caption).foregroundStyle(Color.muted)
         }
     }
+}
+
+/// "Customers paid €2,080": the sales before Apple's share, shown under the proceeds when they're known and differ.
+func salesDetail(_ sales: Double?, proceeds: Double) -> String? {
+    guard let sales, sales > 0, abs(sales - proceeds) >= 0.01 else { return nil }
+    return String(localized: "Customers paid \(sales.formatted(.currency(code: DisplayCurrency.current).precision(.fractionLength(0))))")
 }
 
 /// An app's downloads per day as a small line, so one sees at a glance whether it's rising.
