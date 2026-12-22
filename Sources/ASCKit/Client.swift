@@ -20,7 +20,7 @@ public enum ASCError: Error, CustomStringConvertible {
 
     public var description: String {
         switch self {
-        case .http(let status, let body): "HTTP \(status): \(body.prefix(400))"
+        case .http(let status, let body): "HTTP \(status): \(body.prefix(4000))"
         }
     }
 }
