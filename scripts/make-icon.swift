@@ -21,10 +21,9 @@ func color(_ hex: UInt32, _ alpha: CGFloat = 1) -> CGColor {
             blue: CGFloat(hex & 0xff) / 255, alpha: alpha)
 }
 
-// Ground: black, lifted a little towards the top.
-let ground = CGGradient(colorsSpace: space, colors: [color(0x1b1b1e), color(0x000000)] as CFArray, locations: [0, 1])!
-ctx.drawRadialGradient(ground, startCenter: CGPoint(x: 512, y: 358), startRadius: 0,
-                       endCenter: CGPoint(x: 512, y: 358), endRadius: 820, options: [.drawsAfterEndLocation])
+// Ground: the flat near-black of our other tools' icons (Recto: sRGB 0.04).
+ctx.setFillColor(color(0x0a0a0a))
+ctx.fill(CGRect(x: 0, y: 0, width: size, height: size))
 
 // The SVG's 120-unit box, scaled so the mark fills about three quarters of the icon, centred.
 let scale: CGFloat = 1024 / 120 * 0.78
