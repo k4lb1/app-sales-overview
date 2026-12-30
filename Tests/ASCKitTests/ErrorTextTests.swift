@@ -19,4 +19,11 @@ struct ErrorTextTests {
         #expect(ErrorText.isCancellation(URLError(.cancelled)))
         #expect(!ErrorText.isCancellation(URLError(.timedOut)))
     }
+
+    @Test func timeoutIsTransient() {
+        #expect(ErrorText.isTransient(URLError(.timedOut)))
+        #expect(ErrorText.isTransient(URLError(.networkConnectionLost)))
+        #expect(!ErrorText.isTransient(URLError(.notConnectedToInternet)))
+        #expect(!ErrorText.isTransient(ASCError.http(401, "")))
+    }
 }

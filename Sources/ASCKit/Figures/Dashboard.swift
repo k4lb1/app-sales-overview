@@ -97,6 +97,9 @@ public final class Dashboard {
             await loadDiscovery(client: client)
             await afterRefresh?(figures, reviews)
         } catch where ErrorText.isCancellation(error) {
+        } catch where ErrorText.isTransient(error) && !figures.days.isEmpty {
+            // Still timed out after the retries, but the saved numbers are on screen: the next refresh catches up.
+            // A warning here would look as if the numbers were wrong.
         } catch {
             self.error = ErrorText.short(error)
         }
@@ -156,13 +159,14 @@ public final class Dashboard {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
-    /// Icon URLs are kept, so they show right away on the next launch.
+    /// Icon URLs are kept, so they show right away on the next launch. They're asked for again on every refresh:
+    /// a new icon in the store gets a new URL, and an old one would stay forever.
     private func loadIcons() async {
         let region = Locale.current.region?.identifier.lowercased() ?? "us"
         let storefronts = [region] + ["us", "de", "gb", "fr", "jp"].filter { $0 != region }
-        let missing = figures.apps.filter { icons[$0.id] == nil && $0.live != nil }.map(\.id)
+        let live = figures.apps.filter { $0.live != nil }.map(\.id)
         let found = await withTaskGroup(of: (String, URL?).self) { group in
-            for id in missing {
+            for id in live {
                 group.addTask { (id, await Client.iconURL(appID: id, storefronts: storefronts)) }
             }
             var found: [String: URL] = [:]

@@ -17,6 +17,15 @@ public enum ErrorText {
         error is CancellationError || (error as? URLError)?.code == .cancelled
     }
 
+    /// A network hiccup that usually passes on its own: timed out (-1001), connection lost (-1005), host not
+    /// reachable for a moment.
+    public static func isTransient(_ error: any Error) -> Bool {
+        switch (error as? URLError)?.code {
+        case .timedOut, .networkConnectionLost, .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed: true
+        default: false
+        }
+    }
+
     static func parts(_ error: any Error) -> (message: String, code: String?) {
         switch error {
         case ASCError.http(let status, _):

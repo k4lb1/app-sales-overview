@@ -48,10 +48,21 @@ public struct Client: Sendable {
     public func get(_ url: URL) async throws -> Data {
         var request = URLRequest(url: url)
         request.setValue("Bearer \(try token())", forHTTPHeaderField: "Authorization")
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await Self.retrying { try await URLSession.shared.data(for: request) }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else { throw ASCError.http(status, String(decoding: data, as: UTF8.self)) }
         return data
+    }
+
+    /// Reading is safe to repeat: a request that timed out or lost its connection (e.g. when the app came back
+    /// from the background) is tried twice more, after one and after three seconds.
+    static func retrying<T>(_ request: () async throws -> T) async throws -> T {
+        for pause in [1, 3] {
+            do { return try await request() } catch where ErrorText.isTransient(error) {
+                try await Task.sleep(for: .seconds(pause))
+            }
+        }
+        return try await request()
     }
 
     /// Sends a JSON body, for the few things the app creates (the analytics report requests).
